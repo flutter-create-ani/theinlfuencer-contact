@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Us Influencer</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f4f8; text-align: center; }
+        .container { margin-top: 60px; max-width: 400px; margin-left: auto; margin-right: auto; background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 2px 16px rgba(45,108,223,0.08);}
+        h1 { color: #2d6cdf; }
+        label { display: block; margin-top: 16px; color: #333; text-align: left;}
+        input, textarea { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #ccc; }
+        .fancy-btn {
+            background: #2d6cdf;
+            color: #fff;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px rgba(45,108,223,0.2);
+        }
+        .fancy-btn:hover { background: #1b4fa0; }
+        .success { color: green; margin-top: 16px; }
+        .error { color: red; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Contact Us</h1>
+        <form id="contactForm">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" name="firstName" required>
+
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" name="lastName" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required>
+
+            <label for="contact">Contact Number</label>
+            <input type="text" id="contact" name="contact" required>
+
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" required></textarea>
+
+            <button class="fancy-btn" type="submit">Send</button>
+        </form>
+        <div id="responseMsg"></div>
+    </div>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const data = {
+                firstName: form.firstName.value,
+                lastName: form.lastName.value,
+                email: form.email.value,
+                contact: form.contact.value,
+                message: form.message.value
+            };
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                if (res.ok) {
+                    document.getElementById('responseMsg').innerHTML = `<div class="success">${result.message}</div>`;
+                    form.reset();
+                } else {
+                    document.getElementById('responseMsg').innerHTML = `<div class="error">${result.error || 'Submission failed'}</div>`;
+                }
+            } catch (err) {
+                document.getElementById('responseMsg').innerHTML = `<div class="error">Network error</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
